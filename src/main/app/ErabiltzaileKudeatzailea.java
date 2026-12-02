@@ -75,8 +75,17 @@ private ArrayList<Erabiltzaile> erabiltzaileZerrenda;
 
     
     public JSON41 erronkaEzJolastuakAtera(Erabiltzailea erabiltzailea){}
-    public JSON51 estatistikaGlobalakLortu(String irizpidea){}
-    public JSON52 estatistikaPertsonalakLortu(String erabiltzaileIzena){}
+
+    public JSON51 estatistikaGlobalakLortu(String irizpidea){
+
+        
+
+
+    }
+    public JSON52 estatistikaPertsonalakLortu(String erabiltzaileIzena){
+
+    }
+
     public JSON63 kudeatuErabitlzailearenIntsigniak(Erabiltzailea erabiltzailea, JSON JSON62){}
     public JSON63 getErabiltzailearenIntsigniak(Erabiltzailea erabiltzailea){}
 
