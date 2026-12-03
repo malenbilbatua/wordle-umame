@@ -15,7 +15,16 @@ public class PartidaMota{
         return mota;
     }
 
-    
+    public int getHitzLuzera() {
+        return hitzLuzera;
+    }
 
+    public int getSaiakeraMax() {
+        return saiakeraMax;
+    }
+
+    public Integer getDenboraMuga() {
+        return denboraMuga;
+    }
 
 }
