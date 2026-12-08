@@ -73,4 +73,18 @@ public class Dictionary {
         }
         return word.trim().toUpperCase(Locale.ROOT);
     }
+
+    public String getRandomHitza(int pLuzera) {
+        // TODO
+        return randomWord();
+    }
+
+    public String lortuGaurkoHitza(Date pGaurkoData) {
+        // TODO
+        return randomWord();
+    }
+
+    public void gordeHitza(String pHitza) {
+        // TODO
+    }
 }
