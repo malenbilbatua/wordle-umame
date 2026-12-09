@@ -24,15 +24,14 @@ public class PartidaKudeatzailea{
     }
 
     public void hasieratuEgunekoHitzaPartida(String gaurkoHitza){
-
+        new Partida(gaurkoHitza, new Json21()).hasieratuEgunekoHitzaPartida();
     }
 
     public void hasieratuErronkaPartida(String hitza) {
 
     }
 
-    public void ezabatuPartida(int idPartida){ {
+    public void ezabatuPartida(int idPartida){
 
     }
-
 }

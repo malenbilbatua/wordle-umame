@@ -1,7 +1,7 @@
 public class Partida{
     // ATRIBUTUAK
-    private Static int kont = 0;
-    private Static int idPartida;
+    private static int kont = 0;
+    private int idPartida;
     private String hitza;
     private int saiakeraKop;
     private int denbora;
