@@ -1,3 +1,5 @@
+package eus.ehu.adsi.wordle;
+
 public class PartidaMota{
     private String mota;
     private int hitzLuzera;

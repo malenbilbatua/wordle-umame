@@ -1,4 +1,4 @@
-package json;
+package eus.ehu.adsi.wordle.json;
 
 import java.util.List;
 

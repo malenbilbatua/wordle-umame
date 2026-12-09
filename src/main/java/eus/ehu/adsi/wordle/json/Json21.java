@@ -1,4 +1,4 @@
-package json;
+package eus.ehu.adsi.wordle.json;
 
 public class Json21 {
     private int luzeraMax;

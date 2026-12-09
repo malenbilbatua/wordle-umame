@@ -1,3 +1,14 @@
+package eus.ehu.adsi.wordle;
+
+import java.util.Date;
+import java.util.List;
+
+import eus.ehu.adsi.wordle.json.Json31;
+import eus.ehu.adsi.wordle.json.Json41;
+import eus.ehu.adsi.wordle.json.Json42;
+import eus.ehu.adsi.wordle.json.Json52;
+import eus.ehu.adsi.wordle.json.Json63;
+
 public class Erabiltzailea{
     private int erabId;
     private String izena;
@@ -41,7 +52,7 @@ public class Erabiltzailea{
         return egunekoHitzaErregsitroa;
     }
 
-    public Erabiltzailae getErabiltzailea() {
+    public Erabiltzailea getErabiltzailea() {
         return this;
     }
 
@@ -82,7 +93,7 @@ public class Erabiltzailea{
         return null;
     }
 
-    public gehituErronka(Json42 pErronkaBerriaInfo) {
+    public void gehituErronka(Json42 pErronkaBerriaInfo) {
         //TODO
     }
 

@@ -1,3 +1,9 @@
+package eus.ehu.adsi.wordle;
+
+import java.util.Date;
+
+import eus.ehu.adsi.wordle.json.Json42;
+
 public class Erronka{
 private int id;
 private String sortzailea;
@@ -31,8 +37,8 @@ public boolean erronkaDa(int idErronka){
 }
 
 
-public JSON42 getErronkaInfo(){
-    JSON42 json42 = new JSON42();
+public Json42 getErronkaInfo(){
+    Json42 json42 = new Json42();
     json42.setId(this.id);
     json42.setSortzailea(this.sortzailea);
     json42.setJasotzailea(this.jasotzailea);

@@ -1,3 +1,10 @@
+package eus.ehu.adsi.wordle;
+
+import java.util.List;
+
+import eus.ehu.adsi.wordle.json.Json21;
+import eus.ehu.adsi.wordle.json.Json61;
+
 public class PartidaKudeatzailea{
     // EMA: Singleton patroia erabiliko dugu klase hau sortzeko, hau da, klase honen instantzia bakarra egongo da beti.
     private static PartidaKudeatzailea nireEMAPartidaKud  = null;
@@ -16,15 +23,18 @@ public class PartidaKudeatzailea{
 
     // METODOAK
     public int partidaSortu(String hitza, Json21 arauak) {
-        
+        // TODO
+        return -1;
     }
 
     public Json61 partidakoInfoLortu(int idPartida){
-
+        // TODO
+        return null;
     }
 
     public void hasieratuEgunekoHitzaPartida(String gaurkoHitza){
-        new Partida(gaurkoHitza, new Json21()).hasieratuEgunekoHitzaPartida();
+        // TODO: Partida-k ez du (String, Json21) eraikitzailerik ezta hasieratuEgunekoHitzaPartida() metodorik
+        // new Partida(gaurkoHitza, new Json21()).hasieratuEgunekoHitzaPartida();
     }
 
     public void hasieratuErronkaPartida(String hitza) {

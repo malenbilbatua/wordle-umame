@@ -1,3 +1,5 @@
+package eus.ehu.adsi.wordle;
+
 public class Partida{
     // ATRIBUTUAK
     private static int kont = 0;

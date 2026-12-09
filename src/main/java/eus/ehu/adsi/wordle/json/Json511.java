@@ -1,4 +1,4 @@
-package json;
+package eus.ehu.adsi.wordle.json;
 
 public class Json511 {
     private String erabiltzaileIzena;

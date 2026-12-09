@@ -1,3 +1,10 @@
+package eus.ehu.adsi.wordle;
+
+import java.awt.Image;
+import java.util.Date;
+
+import eus.ehu.adsi.wordle.json.Json64;
+
 public class Lorpena{
 
  private Image irudia;
@@ -31,11 +38,12 @@ public class Lorpena{
 //method(type): type
 
 public boolean hauBadago(String lorpenizenburua) {
-   
+    return this.izenburua.equals(lorpenizenburua);
 }
 
-public JSON64 getInfoGuztia() {
-   
+public Json64 getInfoGuztia() {
+    // TODO
+    return null;
 }
 
 }

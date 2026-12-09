@@ -1,3 +1,9 @@
+package eus.ehu.adsi.wordle;
+
+import java.util.ArrayList;
+
+import eus.ehu.adsi.wordle.json.Json21;
+
 public class PartidaMotaKudeatzailea{
     private static PartidaMotaKudeatzailea nireEMAPartidaMotaKud  = null;
     
@@ -27,9 +33,11 @@ public class PartidaMotaKudeatzailea{
             arauak.denboraMuga = partida.getDenboraMuga();      
         }
         return arauak;*/
+        // TODO
+        return null;
     }
     
     public String hitzaLortu(int luzera){
-        return Dictionary.getRandomHitza(luzera);
+        return new Dictionary().getRandomHitza(luzera);
     }
 }

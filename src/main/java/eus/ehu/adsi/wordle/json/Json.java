@@ -1,4 +1,4 @@
-package json;
+package eus.ehu.adsi.wordle.json;
 
 public class Json { // JSON0 (el json que todos usaremos)
     private int erabId;
