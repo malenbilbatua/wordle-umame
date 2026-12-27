@@ -13,6 +13,7 @@ import eus.ehu.adsi.wordle.json.Json63;
 public class Sistema {
 
     private String egunekoHitza;    // Gaurko hitza gordetzeko
+    private Date egunekoData;        // Gaurko data gordetzeko
 
     public int identifikatu(String erabiltzailea, String pasahitza) {
         // TODO
@@ -43,10 +44,16 @@ public class Sistema {
         boolean jokatuDu = ErabiltzaileKudeatzailea.getErabiltzaileKudeatzailea().egiaztatuEgunekoHitzaJokatuta(erabId, gaurkoData);
         if (jokatuDu) return false;
         egunekoHitza = new Dictionary().lortuGaurkoHitza(gaurkoData);
+        egunekoData = gaurkoData;
         return true;
     }
 
     public String getEgunekoHitza() {return egunekoHitza;}
+
+    public void gordeEgunekoEmaitza(int erabId, boolean asmatuta, int saiakerak) {
+        // Eguneko partida amaitzean emaitza gorde
+        ErabiltzaileKudeatzailea.getErabiltzaileKudeatzailea().gordeEgunekoEmaitza(erabId, egunekoData, egunekoHitza, asmatuta, saiakerak);
+    }
 
     public Json31 lortuEgunekoHitzarenErregistroa(int erabId) {
         // TODO

@@ -19,6 +19,7 @@ public class WordleFrame extends JFrame {
     private JButton newGameButton;
     private JButton egunekoHitzaButton;
     private JLabel message;
+    private boolean egunekoPartida; // uneko partida eguneko hitzarena da?
 
     private final Sistema sistema = new Sistema();
     
@@ -155,6 +156,12 @@ public class WordleFrame extends JFrame {
         newGameButton.setEnabled(true);
         egunekoHitzaButton.setEnabled(true);
 
+        // Eguneko partida bada, emaitza gorde
+        if (egunekoPartida) {
+            sistema.gordeEgunekoEmaitza(PROBA_ERAB_ID, game.hasWon(), game.getAttempts().size());
+            egunekoPartida = false;
+        }
+
         if (game.hasWon()) {
             message.setText("¡Has acertado en " + game.getAttempts().size() + " intentos!");
         } else {
@@ -168,6 +175,7 @@ public class WordleFrame extends JFrame {
             return;
         }
         game.startNewGame(sistema.getEgunekoHitza());
+        egunekoPartida = true; // eguneko partida jolasten ari dela adierazteko
         clearBoard();
         // Eguneko partida bitartean ezin da berriro hasi
         egunekoHitzaButton.setEnabled(false);
@@ -175,6 +183,7 @@ public class WordleFrame extends JFrame {
 
     private void resetGame() {
         game.startNewGame();
+        egunekoPartida = false;
         clearBoard();
         egunekoHitzaButton.setEnabled(true);
     }

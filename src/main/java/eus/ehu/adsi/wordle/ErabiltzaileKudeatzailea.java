@@ -107,6 +107,24 @@ public class ErabiltzaileKudeatzailea {
         }
     }
 
+    public void gordeEgunekoEmaitza(int erabiltzaileId, Date eguna, String hitza, boolean asmatuta, int saiakerak) {
+        // Eguneko partidaren emaitza gordetzen du (egunean behin bakarrik)
+        String data = new SimpleDateFormat("yyyy-MM-dd").format(eguna);
+        String sql = "INSERT OR IGNORE INTO EGUNEKO_HITZA_ERREGISTROA (idErab, data, hitza, asmatuta, saiakerak) VALUES (?, ?, ?, ?, ?)";
+
+        try (Connection conn = DBKudeatzailea.konektatu();
+            PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, erabiltzaileId);
+            ps.setString(2, data);
+            ps.setString(3, hitza);
+            ps.setInt(4, asmatuta ? 1 : 0);
+            ps.setInt(5, saiakerak);
+            ps.executeUpdate();
+        } catch (SQLException e) {
+            throw new IllegalStateException("Ezin izan da emaitza gorde", e);
+        }
+    }
+
     public Json31[] lortuEgunekoHitzenErregistroa(int erabiltzaileId) {
         // TODO
         return null;
