@@ -12,6 +12,12 @@ import eus.ehu.adsi.wordle.json.Json51;
 import eus.ehu.adsi.wordle.json.Json52;
 import eus.ehu.adsi.wordle.json.Json63;
 
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.text.SimpleDateFormat;
+
 public class ErabiltzaileKudeatzailea {
 
     private static ErabiltzaileKudeatzailea nireErabiltzaileKudeatzailea = null;
@@ -83,8 +89,22 @@ public class ErabiltzaileKudeatzailea {
     }
 
     public boolean egiaztatuEgunekoHitzaJokatuta(int erabiltzaileId, Date gaurkoData) {
-        // TODO
-        return false;
+        // true itzultzen du erabiltzaileak egun horretako hitza dagoeneko jokatu badu
+        // Data testu bihurtu, datu-basean bezala
+        String data = new SimpleDateFormat("yyyy-MM-dd").format(gaurkoData);
+        // Erabiltzaile eta data horretarako erregistrorik dagoen bilatu
+        String sql = "SELECT 1 FROM EGUNEKO_HITZA_ERREGISTROA WHERE idErab = ? AND data = ?";
+
+        try (Connection conn = DBKudeatzailea.konektatu();
+            PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, erabiltzaileId);
+            ps.setString(2, data);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next(); // errenkadarik badago, jokatu du
+            }
+        } catch (SQLException e) {
+            throw new IllegalStateException("Ezin izan da erregistroa kontsultatu", e);
+        }
     }
 
     public Json31[] lortuEgunekoHitzenErregistroa(int erabiltzaileId) {
