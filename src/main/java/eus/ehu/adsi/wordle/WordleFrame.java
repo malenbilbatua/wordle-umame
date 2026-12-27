@@ -17,7 +17,14 @@ public class WordleFrame extends JFrame {
     private JTextField input;
     private JButton tryButton;
     private JButton newGameButton;
+    private JButton egunekoHitzaButton;
     private JLabel message;
+
+    private final Sistema sistema = new Sistema();
+    
+    // === Behin-behinekoa: identifikazioa prest egon arte ===
+    private static final int PROBA_ERAB_ID = 1;
+    // =======================================================
 
     public WordleFrame(Game game) {
         this.game = game;
@@ -81,9 +88,12 @@ public class WordleFrame extends JFrame {
         newGameButton = new JButton("Nueva partida");
         newGameButton.setEnabled(false);
 
+        egunekoHitzaButton = new JButton("Eguneko Hitza");
+
         inputPanel.add(input);
         inputPanel.add(tryButton);
         inputPanel.add(newGameButton);
+        inputPanel.add(egunekoHitzaButton);
 
         message = new JLabel(initialMessage());
         message.setAlignmentX(Component.CENTER_ALIGNMENT);
@@ -91,6 +101,7 @@ public class WordleFrame extends JFrame {
         tryButton.addActionListener(e -> submitWord());
         input.addActionListener(e -> submitWord());
         newGameButton.addActionListener(e -> resetGame());
+        egunekoHitzaButton.addActionListener(e -> playEgunekoHitza());
 
         panel.add(inputPanel);
         panel.add(message);
@@ -142,6 +153,7 @@ public class WordleFrame extends JFrame {
         input.setEnabled(false);
         tryButton.setEnabled(false);
         newGameButton.setEnabled(true);
+        egunekoHitzaButton.setEnabled(true);
 
         if (game.hasWon()) {
             message.setText("¡Has acertado en " + game.getAttempts().size() + " intentos!");
@@ -150,9 +162,24 @@ public class WordleFrame extends JFrame {
         }
     }
 
+    private void playEgunekoHitza() {
+        if (!sistema.hasiEgunekoHitza(PROBA_ERAB_ID, new java.util.Date())) {
+            JOptionPane.showMessageDialog(this, "Eguneko hitza dagoeneko jokatu duzu.");
+            return;
+        }
+        game.startNewGame(sistema.getEgunekoHitza());
+        clearBoard();
+        // Eguneko partida bitartean ezin da berriro hasi
+        egunekoHitzaButton.setEnabled(false);
+    }
+
     private void resetGame() {
         game.startNewGame();
+        clearBoard();
+        egunekoHitzaButton.setEnabled(true);
+    }
 
+    private void clearBoard() {
         for (int row = 0; row < Game.MAX_ATTEMPTS; row++) {
             for (int column = 0; column < Game.WORD_LENGTH; column++) {
                 JLabel cell = cells[row][column];

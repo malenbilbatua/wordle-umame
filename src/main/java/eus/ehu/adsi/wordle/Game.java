@@ -60,7 +60,12 @@ public class Game {
     }
 
     public void startNewGame() {
-        targetWord = dictionary.randomWord();
+        startNewGame(dictionary.randomWord());
+    }
+
+    // Partida berria hitz zehatz batekin hasi (adib. eguneko hitza)
+    public void startNewGame(String hitza) {
+        targetWord = normalize(hitza);
         attempts.clear();
         finished = false;
         won = false;
