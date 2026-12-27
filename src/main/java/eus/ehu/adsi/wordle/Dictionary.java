@@ -12,6 +12,12 @@ import java.util.Locale;
 import java.util.Random;
 import java.util.Date;
 
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.text.SimpleDateFormat;
+
 public class Dictionary {
 
     private final List<String> words;
@@ -81,8 +87,37 @@ public class Dictionary {
     }
 
     public String lortuGaurkoHitza(Date pGaurkoData) {
-        // TODO
-        return randomWord();
+        // Data jakin bateko eguneko hitza itzultzen du.
+        // Data horretan oraindik hitzik ez badago, ausaz bat aukeratu eta gordetzen du.
+        
+        // Data testu bihurtu (adib. "2026-12-27"), datu-basean horrela gordetzeko
+        String data = new SimpleDateFormat("yyyy-MM-dd").format(pGaurkoData);
+
+        // SQL aginduak. "?" ikurren lekuan balioak jarriko dira gero
+        String txertatu = "INSERT OR IGNORE INTO EGUNEKO_HITZA (data, hitza) VALUES (?, ?)";
+        String bilatu = "SELECT hitza FROM EGUNEKO_HITZA WHERE data = ?";
+
+        // Konexioa ireki eta aginduak prestatu. try honek automatikoki ixten ditu amaitzean
+        try (Connection conn = DBKudeatzailea.konektatu();
+            PreparedStatement insert = conn.prepareStatement(txertatu);
+            PreparedStatement select = conn.prepareStatement(bilatu)) {
+
+            // Lehenengo "?" = data, bigarrena = ausazko hitz bat
+            insert.setString(1, data);
+            insert.setString(2, randomWord());
+            // Data horretarako hitzik badago, IGNORE-ri esker ez da ezer aldatzen
+            insert.executeUpdate();
+
+            // Data horretan gordetako hitza bilatu
+            select.setString(1, data);
+            try (ResultSet rs = select.executeQuery()) {
+                rs.next();                                  // Emaitzaren lehen errenkadara joan
+                return rs.getString("hitza");  // Hitza itzuli
+            }
+        } catch (SQLException e) {
+            // Datu-basearekin arazorik badago, errorea jaurti azalpen batekin
+            throw new IllegalStateException("Ezin izan da eguneko hitza lortu", e);
+        }
     }
 
     public void gordeHitza(String pHitza) {
