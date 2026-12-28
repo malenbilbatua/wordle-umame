@@ -84,6 +84,17 @@ public class DBKudeatzailea {
             );
             """,
             """
+            CREATE TABLE IF NOT EXISTS EGUNEKO_HITZA_AURRERAPENA (
+                idErab INTEGER,
+                data TEXT,
+                ordena INTEGER,
+                saiakera TEXT NOT NULL,
+                PRIMARY KEY (idErab, data, ordena),
+                FOREIGN KEY (idErab) REFERENCES ERABILTZAILEA(idErab),
+                FOREIGN KEY (data) REFERENCES EGUNEKO_HITZA(data)
+            );
+            """,
+            """
             CREATE TABLE IF NOT EXISTS LORPENA (
                 izenburua TEXT PRIMARY KEY,
                 deskribapena TEXT,

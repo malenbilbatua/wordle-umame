@@ -21,11 +21,15 @@ public class WordleFrame extends JFrame {
     private JButton egunekoHitzaButton;
     private JLabel message;
     private boolean egunekoPartida; // uneko partida eguneko hitzarena da?
+    private JLabel azpititulua;     // "Eguneko Hitza" idazteko
+    private JButton itzuliButton;
 
     private final Sistema sistema = new Sistema();
     
     // === Behin-behinekoa: identifikazioa prest egon arte ===
     private static final int PROBA_ERAB_ID = 1;
+    // PROBA: zenbat egun aurreratu (0 = gaur)
+    //private static final int PROBA_EGUNAK = 1;
     // =======================================================
 
     public WordleFrame(Game game) {
@@ -51,7 +55,15 @@ public class WordleFrame extends JFrame {
     private JComponent createHeader() {
         JLabel title = new JLabel("WORDLE", SwingConstants.CENTER);
         title.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 28));
-        return title;
+
+        // Hutsunea (" ") uzten da, leihoaren tamaina ez aldatzeko
+        azpititulua = new JLabel(" ", SwingConstants.CENTER);
+        azpititulua.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 16));
+
+        JPanel goiburua = new JPanel(new GridLayout(2, 1));
+        goiburua.add(title);
+        goiburua.add(azpititulua);
+        return goiburua;
     }
 
     private JPanel createBoard() {
@@ -105,8 +117,15 @@ public class WordleFrame extends JFrame {
         newGameButton.addActionListener(e -> resetGame());
         egunekoHitzaButton.addActionListener(e -> playEgunekoHitza());
 
+        itzuliButton = new JButton("Itzuli");
+        itzuliButton.setEnabled(false); // eguneko partidan bakarrik
+        itzuliButton.setAlignmentX(Component.CENTER_ALIGNMENT);
+        itzuliButton.addActionListener(e -> resetGame());
+
         panel.add(inputPanel);
         panel.add(message);
+        panel.add(Box.createVerticalStrut(8));
+        panel.add(itzuliButton);
 
         return panel;
     }
@@ -118,6 +137,10 @@ public class WordleFrame extends JFrame {
             paintAttempt(row, attempt);
 
             input.setText("");
+
+            if (egunekoPartida) {
+                sistema.gordeSaiakera(PROBA_ERAB_ID, row, attempt.getWord());
+            }
 
             if (game.isFinished()) {
                 finishGame();
@@ -158,6 +181,7 @@ public class WordleFrame extends JFrame {
         egunekoHitzaButton.setEnabled(true);
 
         boolean egunekoaZen = egunekoPartida;
+        itzuliButton.setEnabled(false);
 
         // Eguneko partida bada, emaitza gorde
         if (egunekoPartida) {
@@ -177,6 +201,13 @@ public class WordleFrame extends JFrame {
     }
 
     private void playEgunekoHitza() {
+        
+        /* FROGA
+        java.util.Date eguna = new java.util.Date(
+                System.currentTimeMillis() + PROBA_EGUNAK * 86_400_000L);
+        if (!sistema.hasiEgunekoHitza(PROBA_ERAB_ID, eguna)) {
+        */
+
         if (!sistema.hasiEgunekoHitza(PROBA_ERAB_ID, new java.util.Date())) {
             erakutsiAbisua("Eguneko Hitza",
                     "Eguneko Hitza dagoeneko jokatu duzu!\nItzuli bihar hurrengo hitza jokatzeko.",
@@ -184,10 +215,27 @@ public class WordleFrame extends JFrame {
             return;
         }
         game.startNewGame(sistema.getEgunekoHitza());
-        egunekoPartida = true;
         clearBoard();
+        egunekoPartida = true;
+        azpititulua.setText("Eguneko Hitza - " + new SimpleDateFormat("yyyy/MM/dd").format(sistema.getEgunekoData()));
         // Eguneko partida bitartean ezin da berriro hasi
         egunekoHitzaButton.setEnabled(false);
+        itzuliButton.setEnabled(true);
+        berreskuratuAurrerapena();
+    }
+
+    // Gaur lehenago egindako saiakerak berriro taulan jarri
+    private void berreskuratuAurrerapena() {
+        for (String saiakera : sistema.lortuAurrerapena(PROBA_ERAB_ID)) {
+            Attempt attempt = game.tryWord(saiakera);
+            paintAttempt(game.getAttempts().size() - 1, attempt);
+        }
+
+        if (game.isFinished()) {
+            finishGame();
+        } else {
+            message.setText("Te quedan " + game.getRemainingAttempts() + " intentos.");
+        }
     }
 
     // Eguneko partida amaitzean agertzen den leihoa
@@ -219,6 +267,8 @@ public class WordleFrame extends JFrame {
     private void resetGame() {
         game.startNewGame();
         egunekoPartida = false;
+        azpititulua.setText(" ");
+        itzuliButton.setEnabled(false);
         clearBoard();
         egunekoHitzaButton.setEnabled(true);
     }

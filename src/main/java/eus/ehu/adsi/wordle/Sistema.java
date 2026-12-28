@@ -12,9 +12,6 @@ import eus.ehu.adsi.wordle.json.Json63;
 
 public class Sistema {
 
-    private String egunekoHitza;    // Gaurko hitza gordetzeko
-    private Date egunekoData;        // Gaurko data gordetzeko
-
     public int identifikatu(String erabiltzailea, String pasahitza) {
         // TODO
         return -1;
@@ -40,26 +37,52 @@ public class Sistema {
         return null;
     }
 
+    private String egunekoHitza;
+    private Date egunekoData;
+
+    // false: erabiltzaileak gaur jokatu du. true: has daiteke, eta hitza prest dago
     public boolean hasiEgunekoHitza(int erabId, Date gaurkoData) {
-        boolean jokatuDu = ErabiltzaileKudeatzailea.getErabiltzaileKudeatzailea().egiaztatuEgunekoHitzaJokatuta(erabId, gaurkoData);
-        if (jokatuDu) return false;
+        egunekoData = gaurkoData; // erregistroak ere behar du
+        boolean jokatuDu = ErabiltzaileKudeatzailea.getErabiltzaileKudeatzailea()
+                .egiaztatuEgunekoHitzaJokatuta(erabId, gaurkoData);
+        if (jokatuDu) {
+            return false;
+        }
         egunekoHitza = new Dictionary().lortuGaurkoHitza(gaurkoData);
-        egunekoData = gaurkoData;
+        // Sartu orduko erregistratu: amaitu ezean "EZ JOKATUTA" geratzen da
+        ErabiltzaileKudeatzailea.getErabiltzaileKudeatzailea()
+                .erregistratuJokatuGabe(erabId, gaurkoData, egunekoHitza);
         return true;
     }
 
-    public String getEgunekoHitza() {return egunekoHitza;}
-
+    // Eguneko partida amaitzean emaitza gorde
     public void gordeEgunekoEmaitza(int erabId, boolean asmatuta, int saiakerak) {
-        // Eguneko partida amaitzean emaitza gorde
-        ErabiltzaileKudeatzailea.getErabiltzaileKudeatzailea().gordeEgunekoEmaitza(erabId, egunekoData, egunekoHitza, asmatuta, saiakerak);
+        ErabiltzaileKudeatzailea.getErabiltzaileKudeatzailea()
+                .gordeEgunekoEmaitza(erabId, egunekoData, egunekoHitza, asmatuta, saiakerak);
+    }
+
+    public Date getEgunekoData() {
+        return egunekoData;
+    }
+
+    public void gordeSaiakera(int erabId, int ordena, String saiakera) {
+        ErabiltzaileKudeatzailea.getErabiltzaileKudeatzailea()
+                .gordeSaiakera(erabId, egunekoData, ordena, saiakera);
+    }
+
+    public java.util.List<String> lortuAurrerapena(int erabId) {
+        return ErabiltzaileKudeatzailea.getErabiltzaileKudeatzailea()
+                .lortuAurrerapena(erabId, egunekoData);
+    }
+
+    public String getEgunekoHitza() {
+        return egunekoHitza;
     }
 
     public Json31[] lortuEgunekoHitzenErregistroa(int erabId) {
-        return ErabiltzaileKudeatzailea.getErabiltzaileKudeatzailea().lortuEgunekoHitzenErregistroa(erabId);
+        return ErabiltzaileKudeatzailea.getErabiltzaileKudeatzailea()
+                .lortuEgunekoHitzenErregistroa(erabId, egunekoData);
     }
-
-    public Date getEgunekoData() {return egunekoData;}
 
     public Json63 partidaKalkulatu(Json json) {
         // TODO
