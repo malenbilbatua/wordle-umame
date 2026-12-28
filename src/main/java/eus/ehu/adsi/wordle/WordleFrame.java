@@ -7,6 +7,7 @@ import javax.swing.text.BadLocationException;
 import javax.swing.text.DocumentFilter;
 import javax.swing.text.AbstractDocument;
 import java.awt.*;
+import java.text.SimpleDateFormat;
 import java.util.Locale;
 
 public class WordleFrame extends JFrame {
@@ -156,6 +157,8 @@ public class WordleFrame extends JFrame {
         newGameButton.setEnabled(true);
         egunekoHitzaButton.setEnabled(true);
 
+        boolean egunekoaZen = egunekoPartida;
+
         // Eguneko partida bada, emaitza gorde
         if (egunekoPartida) {
             sistema.gordeEgunekoEmaitza(PROBA_ERAB_ID, game.hasWon(), game.getAttempts().size());
@@ -167,18 +170,50 @@ public class WordleFrame extends JFrame {
         } else {
             message.setText("La palabra era: " + game.getTargetWord());
         }
+
+        if (egunekoaZen) {
+            erakutsiEmaitza();
+        }
     }
 
     private void playEgunekoHitza() {
         if (!sistema.hasiEgunekoHitza(PROBA_ERAB_ID, new java.util.Date())) {
-            JOptionPane.showMessageDialog(this, "Eguneko hitza dagoeneko jokatu duzu.");
+            erakutsiAbisua("Eguneko Hitza",
+                    "Eguneko Hitza dagoeneko jokatu duzu!\nItzuli bihar hurrengo hitza jokatzeko.",
+                    "Itzuli");
             return;
         }
         game.startNewGame(sistema.getEgunekoHitza());
-        egunekoPartida = true; // eguneko partida jolasten ari dela adierazteko
+        egunekoPartida = true;
         clearBoard();
         // Eguneko partida bitartean ezin da berriro hasi
         egunekoHitzaButton.setEnabled(false);
+    }
+
+    // Eguneko partida amaitzean agertzen den leihoa
+    private void erakutsiEmaitza() {
+        String izenburua = game.hasWon()
+                ? "Gaurko hitza asmatu duzu!"
+                : "Gaurko hitza ez duzu asmatu!";
+        String mezua = izenburua
+                + "\n\nData: " + new SimpleDateFormat("yyyy/MM/dd").format(sistema.getEgunekoData())
+                + "\nHitza: " + game.getTargetWord()
+                + "\nSaiakerak: " + game.getAttempts().size() + "/" + Game.MAX_ATTEMPTS;
+
+        erakutsiAbisua("Eguneko Hitza", mezua, game.hasWon() ? "Jarraitu" : "Itzuli");
+    }
+
+    // Bi botoiko leihoa: erregistroa ikusi edo itzuli
+    private void erakutsiAbisua(String izenburua, String mezua, String itzuliTestua) {
+        String[] aukerak = {"Eguneko Hitzen erregistroa", itzuliTestua};
+
+        // Erregistrotik itzultzean, leiho hau berriro agertzen da
+        while (JOptionPane.showOptionDialog(this, mezua, izenburua,
+                JOptionPane.DEFAULT_OPTION, JOptionPane.INFORMATION_MESSAGE,
+                null, aukerak, aukerak[1]) == 0) {
+            new ErregistroLeihoa(this,
+                    sistema.lortuEgunekoHitzenErregistroa(PROBA_ERAB_ID)).setVisible(true);
+        }
     }
 
     private void resetGame() {

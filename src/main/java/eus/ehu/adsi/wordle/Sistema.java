@@ -55,10 +55,11 @@ public class Sistema {
         ErabiltzaileKudeatzailea.getErabiltzaileKudeatzailea().gordeEgunekoEmaitza(erabId, egunekoData, egunekoHitza, asmatuta, saiakerak);
     }
 
-    public Json31 lortuEgunekoHitzarenErregistroa(int erabId) {
-        // TODO
-        return null;
+    public Json31[] lortuEgunekoHitzenErregistroa(int erabId) {
+        return ErabiltzaileKudeatzailea.getErabiltzaileKudeatzailea().lortuEgunekoHitzenErregistroa(erabId);
     }
+
+    public Date getEgunekoData() {return egunekoData;}
 
     public Json63 partidaKalkulatu(Json json) {
         // TODO

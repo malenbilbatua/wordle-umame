@@ -1,5 +1,11 @@
 package eus.ehu.adsi.wordle;
 
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
 
@@ -11,12 +17,6 @@ import eus.ehu.adsi.wordle.json.Json42;
 import eus.ehu.adsi.wordle.json.Json51;
 import eus.ehu.adsi.wordle.json.Json52;
 import eus.ehu.adsi.wordle.json.Json63;
-
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
-import java.text.SimpleDateFormat;
 
 public class ErabiltzaileKudeatzailea {
 
@@ -89,31 +89,29 @@ public class ErabiltzaileKudeatzailea {
     }
 
     public boolean egiaztatuEgunekoHitzaJokatuta(int erabiltzaileId, Date gaurkoData) {
-        // true itzultzen du erabiltzaileak egun horretako hitza dagoeneko jokatu badu
-        // Data testu bihurtu, datu-basean bezala
         String data = new SimpleDateFormat("yyyy-MM-dd").format(gaurkoData);
-        // Erabiltzaile eta data horretarako erregistrorik dagoen bilatu
         String sql = "SELECT 1 FROM EGUNEKO_HITZA_ERREGISTROA WHERE idErab = ? AND data = ?";
 
         try (Connection conn = DBKudeatzailea.konektatu();
-            PreparedStatement ps = conn.prepareStatement(sql)) {
+             PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setInt(1, erabiltzaileId);
             ps.setString(2, data);
             try (ResultSet rs = ps.executeQuery()) {
-                return rs.next(); // errenkadarik badago, jokatu du
+                return rs.next();
             }
         } catch (SQLException e) {
             throw new IllegalStateException("Ezin izan da erregistroa kontsultatu", e);
         }
     }
 
-    public void gordeEgunekoEmaitza(int erabiltzaileId, Date eguna, String hitza, boolean asmatuta, int saiakerak) {
-        // Eguneko partidaren emaitza gordetzen du (egunean behin bakarrik)
+    public void gordeEgunekoEmaitza(int erabiltzaileId, Date eguna, String hitza,
+                                    boolean asmatuta, int saiakerak) {
         String data = new SimpleDateFormat("yyyy-MM-dd").format(eguna);
-        String sql = "INSERT OR IGNORE INTO EGUNEKO_HITZA_ERREGISTROA (idErab, data, hitza, asmatuta, saiakerak) VALUES (?, ?, ?, ?, ?)";
+        String sql = "INSERT OR IGNORE INTO EGUNEKO_HITZA_ERREGISTROA "
+                   + "(idErab, data, hitza, asmatuta, saiakerak) VALUES (?, ?, ?, ?, ?)";
 
         try (Connection conn = DBKudeatzailea.konektatu();
-            PreparedStatement ps = conn.prepareStatement(sql)) {
+             PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setInt(1, erabiltzaileId);
             ps.setString(2, data);
             ps.setString(3, hitza);
@@ -125,9 +123,41 @@ public class ErabiltzaileKudeatzailea {
         }
     }
 
+    // Erabiltzailearen eguneko hitzen erregistroa, berrienetik zaharrenera.
+    // saiakerak = 0 bada, egun hori ez zuen jokatu
     public Json31[] lortuEgunekoHitzenErregistroa(int erabiltzaileId) {
-        // TODO
-        return null;
+        // Lehen aldiz jokatu zuenetik aurrerako egunak (gaur, jokatu badu soilik)
+        String sql = """
+                SELECT h.data, h.hitza, r.asmatuta, r.saiakerak
+                FROM EGUNEKO_HITZA h
+                LEFT JOIN EGUNEKO_HITZA_ERREGISTROA r
+                       ON r.data = h.data AND r.idErab = ?
+                WHERE h.data >= (SELECT MIN(data) FROM EGUNEKO_HITZA_ERREGISTROA WHERE idErab = ?)
+                  AND (r.idErab IS NOT NULL OR h.data < ?)
+                ORDER BY h.data DESC
+                """;
+        SimpleDateFormat formatua = new SimpleDateFormat("yyyy-MM-dd");
+        ArrayList<Json31> erregistroa = new ArrayList<>();
+
+        try (Connection conn = DBKudeatzailea.konektatu();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, erabiltzaileId);
+            ps.setInt(2, erabiltzaileId);
+            ps.setString(3, formatua.format(new Date()));
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    // Jokatu gabeko egunetan NULL balioak 0 / false bihurtzen dira
+                    erregistroa.add(new Json31(
+                            formatua.parse(rs.getString("data")),
+                            rs.getString("hitza"),
+                            rs.getInt("asmatuta") == 1,
+                            rs.getInt("saiakerak")));
+                }
+            }
+        } catch (SQLException | ParseException e) {
+            throw new IllegalStateException("Ezin izan da erregistroa irakurri", e);
+        }
+        return erregistroa.toArray(new Json31[0]);
     }
 
     public Json41 erronkaEzJolastuakAtera(Erabiltzailea erabiltzailea) {
