@@ -17,9 +17,10 @@ import javax.swing.table.DefaultTableModel;
 import eus.ehu.adsi.wordle.json.Json31;
 
 // Eguneko Hitzaren erregistroa erakusten duen leihoa
-public class ErregistroLeihoa extends JDialog {
+public class EgunekoHitzaErregistroLeihoa extends JDialog {
 
-    public ErregistroLeihoa(Frame jabea, Json31[] erregistroa) {
+    // === Asier Valdelvira ===
+    public EgunekoHitzaErregistroLeihoa(Frame jabea, Json31[] erregistroa) {
         super(jabea, "Eguneko Hitza - Erregistroa", true); // true: leiho modala
 
         String[] zutabeak = {"Data", "Hitza", "Asmatuta", "Saiakerak"};

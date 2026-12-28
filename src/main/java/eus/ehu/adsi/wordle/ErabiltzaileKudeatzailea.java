@@ -90,6 +90,7 @@ public class ErabiltzaileKudeatzailea {
         // TODO
     }
 
+    // === Asier Valdelvira ===
     public boolean egiaztatuEgunekoHitzaJokatuta(int erabiltzaileId, Date gaurkoData) {
         String data = new SimpleDateFormat("yyyy-MM-dd").format(gaurkoData);
         // Jokatuta: hitza jokatuta edo egun hori pasatuta dago
@@ -108,8 +109,8 @@ public class ErabiltzaileKudeatzailea {
         }
     }
 
-    public void gordeEgunekoEmaitza(int erabiltzaileId, Date eguna, String hitza,
-                                    boolean asmatuta, int saiakerak) {
+    // === Asier Valdelvira ===
+    public void gordeEgunekoEmaitza(int erabiltzaileId, Date eguna, String hitza, boolean asmatuta, int saiakerak) {
         String data = new SimpleDateFormat("yyyy-MM-dd").format(eguna);
         // "EZ JOKATUTA" errenkada badago, eguneratu (behin bakarrik)
         String sql = "INSERT INTO EGUNEKO_HITZA_ERREGISTROA "
@@ -131,9 +132,10 @@ public class ErabiltzaileKudeatzailea {
         }
     }
 
+    // === Asier Valdelvira ===
+    public void erregistratuJokatuGabe(int erabiltzaileId, Date eguna, String hitza) {
     // Egun bat "EZ JOKATUTA" bezala erregistratu (saiakerak = 0).
     // Errenkada badago, ez da ezer aldatzen
-    public void erregistratuJokatuGabe(int erabiltzaileId, Date eguna, String hitza) {
         String sql = "INSERT OR IGNORE INTO EGUNEKO_HITZA_ERREGISTROA "
                    + "(idErab, data, hitza, asmatuta, saiakerak) VALUES (?, ?, ?, 0, 0)";
 
@@ -148,8 +150,9 @@ public class ErabiltzaileKudeatzailea {
         }
     }
 
-    // Erabiltzailea sartu ez den egunak bete, lehen egunetik atzo arte
+    // === Asier Valdelvira ===
     private void beteJokatuGabekoEgunak(int erabiltzaileId, Date gaur) {
+    // Erabiltzailea sartu ez den egunak bete, lehen egunetik atzo arte
         String sql = "SELECT MIN(data) FROM EGUNEKO_HITZA_ERREGISTROA WHERE idErab = ?";
         String lehena;
 
@@ -176,9 +179,10 @@ public class ErabiltzaileKudeatzailea {
         }
     }
 
+    // === Asier Valdelvira ===
+    public Json31[] lortuEgunekoHitzenErregistroa(int erabiltzaileId, Date gaur) {
     // Erabiltzailearen eguneko hitzen erregistroa, berrienetik zaharrenera.
     // saiakerak = 0 bada, egun hori ez zuen jokatu
-    public Json31[] lortuEgunekoHitzenErregistroa(int erabiltzaileId, Date gaur) {
         beteJokatuGabekoEgunak(erabiltzaileId, gaur);
 
         // Gaurko eguna amaituta badago bakarrik erakusten da
@@ -211,8 +215,9 @@ public class ErabiltzaileKudeatzailea {
         return erregistroa.toArray(new Json31[0]);
     }
 
-    // Amaitu gabeko partidaren saiakera bat gorde
+    // === Asier Valdelvira ===
     public void gordeSaiakera(int erabiltzaileId, Date eguna, int ordena, String saiakera) {
+    // Amaitu gabeko partidaren saiakera bat gorde
         String sql = "INSERT OR REPLACE INTO EGUNEKO_HITZA_AURRERAPENA "
                    + "(idErab, data, ordena, saiakera) VALUES (?, ?, ?, ?)";
 
@@ -228,8 +233,9 @@ public class ErabiltzaileKudeatzailea {
         }
     }
 
-    // Egun horretako saiakerak ordenan itzuli. Aurreko egunetakoak ezabatu egiten dira
+    // === Asier Valdelvira ===
     public List<String> lortuAurrerapena(int erabiltzaileId, Date eguna) {
+    // Egun horretako saiakerak ordenan itzuli. Aurreko egunetakoak ezabatu egiten dira
         String data = new SimpleDateFormat("yyyy-MM-dd").format(eguna);
         String ezabatu = "DELETE FROM EGUNEKO_HITZA_AURRERAPENA WHERE data < ?";
         String bilatu = "SELECT saiakera FROM EGUNEKO_HITZA_AURRERAPENA "

@@ -30,18 +30,18 @@ public class Game {
 
     public Attempt tryWord(String word) {
         if (finished) {
-            throw new IllegalStateException("La partida ya ha terminado");
+            throw new IllegalStateException("Partida dagoeneko amaitu da");
         }
 
         String normalizedWord = normalize(word);
 
         if (normalizedWord.length() != WORD_LENGTH) {
             throw new IllegalArgumentException(
-                    "La palabra debe tener " + WORD_LENGTH + " letras");
+                    "Hitza " + WORD_LENGTH + " letra izan behar ditu");
         }
 
         if (!dictionary.contains(normalizedWord)) {
-            throw new IllegalArgumentException("La palabra no está en el diccionario");
+            throw new IllegalArgumentException("Hitza ez dago hiztegian");
         }
 
         Attempt attempt = new Attempt(

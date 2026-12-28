@@ -1,6 +1,7 @@
 package eus.ehu.adsi.wordle;
 
 import java.util.Date;
+import java.util.List;
 
 import eus.ehu.adsi.wordle.json.Json;
 import eus.ehu.adsi.wordle.json.Json11;
@@ -11,6 +12,9 @@ import eus.ehu.adsi.wordle.json.Json52;
 import eus.ehu.adsi.wordle.json.Json63;
 
 public class Sistema {
+
+    private String egunekoHitza;
+    private Date egunekoData;
 
     public int identifikatu(String erabiltzailea, String pasahitza) {
         // TODO
@@ -37,11 +41,9 @@ public class Sistema {
         return null;
     }
 
-    private String egunekoHitza;
-    private Date egunekoData;
-
-    // false: erabiltzaileak gaur jokatu du. true: has daiteke, eta hitza prest dago
+    // === Asier Valdelvira ===
     public boolean hasiEgunekoHitza(int erabId, Date gaurkoData) {
+        // false: erabiltzaileak gaur jokatu du. true: has daiteke, eta hitza prest dago
         egunekoData = gaurkoData; // erregistroak ere behar du
         boolean jokatuDu = ErabiltzaileKudeatzailea.getErabiltzaileKudeatzailea()
                 .egiaztatuEgunekoHitzaJokatuta(erabId, gaurkoData);
@@ -55,33 +57,36 @@ public class Sistema {
         return true;
     }
 
-    // Eguneko partida amaitzean emaitza gorde
+    // === Asier Valdelvira ===
     public void gordeEgunekoEmaitza(int erabId, boolean asmatuta, int saiakerak) {
-        ErabiltzaileKudeatzailea.getErabiltzaileKudeatzailea()
-                .gordeEgunekoEmaitza(erabId, egunekoData, egunekoHitza, asmatuta, saiakerak);
+        // Eguneko partida amaitzean emaitza gorde
+        ErabiltzaileKudeatzailea.getErabiltzaileKudeatzailea().gordeEgunekoEmaitza(erabId, egunekoData, egunekoHitza, asmatuta, saiakerak);
     }
 
+    // === Asier Valdelvira ===
     public Date getEgunekoData() {
         return egunekoData;
     }
 
+    // === Asier Valdelvira ===
     public void gordeSaiakera(int erabId, int ordena, String saiakera) {
         ErabiltzaileKudeatzailea.getErabiltzaileKudeatzailea()
                 .gordeSaiakera(erabId, egunekoData, ordena, saiakera);
     }
 
-    public java.util.List<String> lortuAurrerapena(int erabId) {
-        return ErabiltzaileKudeatzailea.getErabiltzaileKudeatzailea()
-                .lortuAurrerapena(erabId, egunekoData);
+    // === Asier Valdelvira ===
+    public List<String> lortuAurrerapena(int erabId) {
+        return ErabiltzaileKudeatzailea.getErabiltzaileKudeatzailea().lortuAurrerapena(erabId, egunekoData);
     }
 
+    // === Asier Valdelvira ===
     public String getEgunekoHitza() {
         return egunekoHitza;
     }
 
+    // === Asier Valdelvira ===
     public Json31[] lortuEgunekoHitzenErregistroa(int erabId) {
-        return ErabiltzaileKudeatzailea.getErabiltzaileKudeatzailea()
-                .lortuEgunekoHitzenErregistroa(erabId, egunekoData);
+        return ErabiltzaileKudeatzailea.getErabiltzaileKudeatzailea().lortuEgunekoHitzenErregistroa(erabId, egunekoData);
     }
 
     public Json63 partidaKalkulatu(Json json) {

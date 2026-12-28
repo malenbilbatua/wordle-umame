@@ -98,8 +98,8 @@ public class WordleFrame extends JFrame {
         input = new JTextField(Game.WORD_LENGTH + 1);
         ((AbstractDocument) input.getDocument()).setDocumentFilter(new WordFilter());
 
-        tryButton = new JButton("Probar");
-        newGameButton = new JButton("Nueva partida");
+        tryButton = new JButton("Probatu");
+        newGameButton = new JButton("Partida Berria");
         newGameButton.setEnabled(false);
 
         egunekoHitzaButton = new JButton("Eguneko Hitza");
@@ -145,7 +145,7 @@ public class WordleFrame extends JFrame {
             if (game.isFinished()) {
                 finishGame();
             } else {
-                message.setText("Te quedan " + game.getRemainingAttempts() + " intentos.");
+                message.setText("Geratzen diren saiakerak:" + game.getRemainingAttempts());
             }
         } catch (IllegalArgumentException | IllegalStateException e) {
             message.setText(e.getMessage());
@@ -190,9 +190,9 @@ public class WordleFrame extends JFrame {
         }
 
         if (game.hasWon()) {
-            message.setText("¡Has acertado en " + game.getAttempts().size() + " intentos!");
+            message.setText("Asmatu duzu " + game.getAttempts().size() + " saiakeratan!");
         } else {
-            message.setText("La palabra era: " + game.getTargetWord());
+            message.setText("Ez duzu asmatu! Hitza hau zen: " + game.getTargetWord());
         }
 
         if (egunekoaZen) {
@@ -200,6 +200,7 @@ public class WordleFrame extends JFrame {
         }
     }
 
+    // === Asier Valdelvira ===
     private void playEgunekoHitza() {
         
         /* FROGA
@@ -224,8 +225,10 @@ public class WordleFrame extends JFrame {
         berreskuratuAurrerapena();
     }
 
-    // Gaur lehenago egindako saiakerak berriro taulan jarri
+
+    // === Asier Valdelvira ===
     private void berreskuratuAurrerapena() {
+    // Gaur lehenago egindako saiakerak berriro taulan jarri
         for (String saiakera : sistema.lortuAurrerapena(PROBA_ERAB_ID)) {
             Attempt attempt = game.tryWord(saiakera);
             paintAttempt(game.getAttempts().size() - 1, attempt);
@@ -234,12 +237,13 @@ public class WordleFrame extends JFrame {
         if (game.isFinished()) {
             finishGame();
         } else {
-            message.setText("Te quedan " + game.getRemainingAttempts() + " intentos.");
+            message.setText("Geratzen diren saiakerak: " + game.getRemainingAttempts());
         }
     }
 
-    // Eguneko partida amaitzean agertzen den leihoa
+    // === Asier Valdelvira ===
     private void erakutsiEmaitza() {
+    // Eguneko partida amaitzean agertzen den leihoa
         String izenburua = game.hasWon()
                 ? "Gaurko hitza asmatu duzu!"
                 : "Gaurko hitza ez duzu asmatu!";
@@ -251,15 +255,16 @@ public class WordleFrame extends JFrame {
         erakutsiAbisua("Eguneko Hitza", mezua, game.hasWon() ? "Jarraitu" : "Itzuli");
     }
 
-    // Bi botoiko leihoa: erregistroa ikusi edo itzuli
+    // === Asier Valdelvira ===
     private void erakutsiAbisua(String izenburua, String mezua, String itzuliTestua) {
+    // Bi botoiko leihoa: erregistroa ikusi edo itzuli
         String[] aukerak = {"Eguneko Hitzen erregistroa", itzuliTestua};
 
         // Erregistrotik itzultzean, leiho hau berriro agertzen da
         while (JOptionPane.showOptionDialog(this, mezua, izenburua,
                 JOptionPane.DEFAULT_OPTION, JOptionPane.INFORMATION_MESSAGE,
                 null, aukerak, aukerak[1]) == 0) {
-            new ErregistroLeihoa(this,
+            new EgunekoHitzaErregistroLeihoa(this,
                     sistema.lortuEgunekoHitzenErregistroa(PROBA_ERAB_ID)).setVisible(true);
         }
     }
@@ -292,7 +297,7 @@ public class WordleFrame extends JFrame {
     }
 
     private String initialMessage() {
-        return "Introduce una palabra de " + Game.WORD_LENGTH + " letras.";
+        return "Sartu " + Game.WORD_LENGTH + " letrako hitz bat.";
     }
 
     private static class WordFilter extends DocumentFilter {
