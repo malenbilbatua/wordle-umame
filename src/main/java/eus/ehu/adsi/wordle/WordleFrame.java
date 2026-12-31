@@ -2,20 +2,22 @@ package eus.ehu.adsi.wordle;
 
 import javax.swing.*;
 import javax.swing.border.LineBorder;
-import javax.swing.text.AttributeSet;
-import javax.swing.text.BadLocationException;
-import javax.swing.text.DocumentFilter;
-import javax.swing.text.AbstractDocument;
 import java.awt.*;
+import java.awt.event.KeyAdapter;
+import java.awt.event.KeyEvent;
 import java.text.SimpleDateFormat;
 import java.util.Locale;
 
 public class WordleFrame extends JFrame {
 
+    // Laukien hasierako ertza (hutsik daudenak eta grisak)
+    private static final LineBorder ERTZ_ARRUNTA = new LineBorder(Color.GRAY, 1);
+
     private final Game game;
 
     private final JLabel[][] cells;
-    private JTextField input;
+    private final StringBuilder unekoHitza = new StringBuilder(); // uneko errenkadan idazten ari den hitza
+    private JPanel board;
     private JButton tryButton;
     private JButton newGameButton;
     private JButton egunekoHitzaButton;
@@ -50,6 +52,7 @@ public class WordleFrame extends JFrame {
         setContentPane(content);
         pack();
         setLocationRelativeTo(null);
+        board.requestFocusInWindow();
     }
 
     private JComponent createHeader() {
@@ -67,7 +70,7 @@ public class WordleFrame extends JFrame {
     }
 
     private JPanel createBoard() {
-        JPanel board = new JPanel(
+        board = new JPanel(
                 new GridLayout(Game.MAX_ATTEMPTS, Game.WORD_LENGTH, 5, 5));
 
         Font font = new Font(Font.SANS_SERIF, Font.BOLD, 24);
@@ -78,7 +81,8 @@ public class WordleFrame extends JFrame {
                 cell.setPreferredSize(new Dimension(55, 55));
                 cell.setOpaque(true);
                 cell.setBackground(Color.WHITE);
-                cell.setBorder(new LineBorder(Color.GRAY, 1));
+                cell.setForeground(Color.BLACK);
+                cell.setBorder(ERTZ_ARRUNTA);
                 cell.setFont(font);
 
                 cells[row][column] = cell;
@@ -86,7 +90,14 @@ public class WordleFrame extends JFrame {
             }
         }
 
-        return board;
+        // Teklatua taulak berak jasotzen du
+        board.setFocusable(true);
+        board.addKeyListener(new TaulaTeklatua());
+
+        // FlowLayout-ek taularen tamaina errespetatzen du: laukiak beti karratuak (1:1)
+        JPanel edukiontzia = new JPanel(new FlowLayout(FlowLayout.CENTER, 0, 0));
+        edukiontzia.add(board);
+        return edukiontzia;
     }
 
     private JPanel createControls() {
@@ -95,16 +106,12 @@ public class WordleFrame extends JFrame {
 
         JPanel inputPanel = new JPanel(new FlowLayout());
 
-        input = new JTextField(Game.WORD_LENGTH + 1);
-        ((AbstractDocument) input.getDocument()).setDocumentFilter(new WordFilter());
-
         tryButton = new JButton("Probatu");
         newGameButton = new JButton("Partida Berria");
         newGameButton.setEnabled(false);
 
         egunekoHitzaButton = new JButton("Eguneko Hitza");
 
-        inputPanel.add(input);
         inputPanel.add(tryButton);
         inputPanel.add(newGameButton);
         inputPanel.add(egunekoHitzaButton);
@@ -113,7 +120,6 @@ public class WordleFrame extends JFrame {
         message.setAlignmentX(Component.CENTER_ALIGNMENT);
 
         tryButton.addActionListener(e -> submitWord());
-        input.addActionListener(e -> submitWord());
         newGameButton.addActionListener(e -> resetGame());
         egunekoHitzaButton.addActionListener(e -> playEgunekoHitza());
 
@@ -121,6 +127,11 @@ public class WordleFrame extends JFrame {
         itzuliButton.setEnabled(false); // eguneko partidan bakarrik
         itzuliButton.setAlignmentX(Component.CENTER_ALIGNMENT);
         itzuliButton.addActionListener(e -> resetGame());
+
+        // Botoiek ez diote fokua kentzen taulari, beti idatzi ahal izateko
+        for (JButton botoia : new JButton[] {tryButton, newGameButton, egunekoHitzaButton, itzuliButton}) {
+            botoia.setFocusable(false);
+        }
 
         panel.add(inputPanel);
         panel.add(message);
@@ -132,11 +143,11 @@ public class WordleFrame extends JFrame {
 
     private void submitWord() {
         try {
-            Attempt attempt = game.tryWord(input.getText());
+            Attempt attempt = game.tryWord(unekoHitza.toString());
             int row = game.getAttempts().size() - 1;
             paintAttempt(row, attempt);
 
-            input.setText("");
+            unekoHitza.setLength(0);
 
             if (egunekoPartida) {
                 sistema.gordeSaiakera(PROBA_ERAB_ID, row, attempt.getWord());
@@ -150,8 +161,27 @@ public class WordleFrame extends JFrame {
         } catch (IllegalArgumentException | IllegalStateException e) {
             message.setText(e.getMessage());
         }
+    }
 
-        input.requestFocusInWindow();
+    private void idatziLetra(char letra) {
+        String normalized = String.valueOf(letra).toUpperCase(Locale.ROOT);
+
+        if (game.isFinished() || unekoHitza.length() == Game.WORD_LENGTH
+                || !normalized.matches("[A-ZÑ]")) {
+            return;
+        }
+
+        cells[game.getAttempts().size()][unekoHitza.length()].setText(normalized);
+        unekoHitza.append(normalized);
+    }
+
+    private void ezabatuLetra() {
+        if (game.isFinished() || unekoHitza.length() == 0) {
+            return;
+        }
+
+        unekoHitza.setLength(unekoHitza.length() - 1);
+        cells[game.getAttempts().size()][unekoHitza.length()].setText("");
     }
 
     private void paintAttempt(int row, Attempt attempt) {
@@ -164,9 +194,11 @@ public class WordleFrame extends JFrame {
             if (result == LetterResult.CORRECT) {
                 cell.setBackground(new Color(106, 170, 100));
                 cell.setForeground(Color.WHITE);
+                cell.setBorder(new LineBorder(cell.getBackground().darker(), 2));
             } else if (result == LetterResult.PRESENT) {
                 cell.setBackground(new Color(201, 180, 88));
                 cell.setForeground(Color.WHITE);
+                cell.setBorder(new LineBorder(cell.getBackground().darker(), 2));
             } else {
                 cell.setBackground(new Color(120, 124, 126));
                 cell.setForeground(Color.WHITE);
@@ -175,7 +207,6 @@ public class WordleFrame extends JFrame {
     }
 
     private void finishGame() {
-        input.setEnabled(false);
         tryButton.setEnabled(false);
         newGameButton.setEnabled(true);
         egunekoHitzaButton.setEnabled(true);
@@ -285,14 +316,14 @@ public class WordleFrame extends JFrame {
                 cell.setText("");
                 cell.setBackground(Color.WHITE);
                 cell.setForeground(Color.BLACK);
+                cell.setBorder(ERTZ_ARRUNTA);
             }
         }
 
-        input.setEnabled(true);
         tryButton.setEnabled(true);
         newGameButton.setEnabled(false);
-        input.setText("");
-        input.requestFocusInWindow();
+        unekoHitza.setLength(0);
+        board.requestFocusInWindow();
         message.setText(initialMessage());
     }
 
@@ -300,23 +331,22 @@ public class WordleFrame extends JFrame {
         return "Sartu " + Game.WORD_LENGTH + " letrako hitz bat.";
     }
 
-    private static class WordFilter extends DocumentFilter {
+    private class TaulaTeklatua extends KeyAdapter {
 
         @Override
-        public void insertString(FilterBypass fb, int offset, String string, AttributeSet attr)
-                throws BadLocationException {
-            replace(fb, offset, 0, string, attr);
+        public void keyTyped(KeyEvent e) {
+            // Lasterbideak (Cmd+Q, Ctrl+C...) ez dira letra gisa hartzen
+            if (!e.isMetaDown() && !e.isControlDown()) {
+                idatziLetra(e.getKeyChar());
+            }
         }
 
         @Override
-        public void replace(FilterBypass fb, int offset, int length, String text, AttributeSet attrs)
-                throws BadLocationException {
-            String normalized = text == null ? "" : text.toUpperCase(Locale.ROOT);
-            String current = fb.getDocument().getText(0, fb.getDocument().getLength());
-            int newLength = current.length() - length + normalized.length();
-
-            if (newLength <= Game.WORD_LENGTH && normalized.matches("[A-ZÑ]*")) {
-                fb.replace(offset, length, normalized, attrs);
+        public void keyPressed(KeyEvent e) {
+            if (e.getKeyCode() == KeyEvent.VK_BACK_SPACE) {
+                ezabatuLetra();
+            } else if (e.getKeyCode() == KeyEvent.VK_ENTER && !game.isFinished()) {
+                submitWord();
             }
         }
     }
