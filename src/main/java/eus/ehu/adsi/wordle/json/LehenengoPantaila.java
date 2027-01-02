@@ -158,7 +158,8 @@ public class LehenengoPantaila extends JFrame {
 
     // ===== Marco Mateos =====
     private void erakutsiMezua(String pMezua) {
-        JOptionPane.showMessageDialog(this, pMezua);
+        JOptionPane.showOptionDialog(this, pMezua, "Mezua", JOptionPane.DEFAULT_OPTION,
+                JOptionPane.INFORMATION_MESSAGE, null, new Object[] {"Itzuli"}, "Itzuli");
     }
 
     // ===== Marco Mateos =====
@@ -166,4 +167,5 @@ public class LehenengoPantaila extends JFrame {
         JOptionPane.showOptionDialog(this, pMezua, "Errorea", JOptionPane.DEFAULT_OPTION,
                 JOptionPane.WARNING_MESSAGE, null, new Object[] {"Itzuli"}, "Itzuli");
     }
+    
 }

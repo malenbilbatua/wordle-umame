@@ -42,6 +42,16 @@ public class Sistema {
                 .administratzaileaDa(pErabiltzaileId);
     }
 
+    public List<ErabiltzaileLaburpena> erabiltzaileGuztiakLortu() {
+        return ErabiltzaileKudeatzailea.getErabiltzaileKudeatzailea()
+                .erabiltzaileGuztiakLortu();
+    }
+
+    public boolean erabiltzaileAktibatutaEzarri(int erabiltzaileId, boolean aktibatuta) {
+        return ErabiltzaileKudeatzailea.getErabiltzaileKudeatzailea()
+                .erabiltzaileAktibatutaEzarri(erabiltzaileId, aktibatuta);
+    }
+
     // ===== Marco Mateos =====
     public Json12 konprobatuSortuta(Json11 pJson11) {
         ErabiltzaileKudeatzailea kudeatzailea = ErabiltzaileKudeatzailea.getErabiltzaileKudeatzailea();

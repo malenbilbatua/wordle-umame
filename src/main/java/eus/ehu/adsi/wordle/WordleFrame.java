@@ -25,7 +25,7 @@ public class WordleFrame extends JFrame {
     private boolean egunekoPartida; // uneko partida eguneko hitzarena da?
     private JLabel azpititulua;     // "Eguneko Hitza" idazteko
     private JButton itzuliButton;
-    private JButton desaktibatuErabiltzaileaButton;
+    private JButton erabiltzaileakKudeatuButton;
     private final int userId;
 
     private final Sistema sistema = new Sistema();
@@ -112,14 +112,16 @@ public class WordleFrame extends JFrame {
         newGameButton.setEnabled(false);
 
         egunekoHitzaButton = new JButton("Eguneko Hitza");
-        desaktibatuErabiltzaileaButton = new JButton("Erabiltzailea desaktibatu");
+        erabiltzaileakKudeatuButton = new JButton("Erabiltzaileak kudeatu");
 
 
         inputPanel.add(tryButton);
         inputPanel.add(newGameButton);
         inputPanel.add(egunekoHitzaButton);
          if (sistema.administratzaileaDa(userId)) {
-            inputPanel.add(desaktibatuErabiltzaileaButton);
+            inputPanel.add(erabiltzaileakKudeatuButton);
+            erabiltzaileakKudeatuButton.addActionListener(
+                    e -> new ErabiltzaileenKudeaketaLeihoa(this, sistema).setVisible(true));
         }
 
         message = new JLabel(initialMessage());
@@ -135,7 +137,8 @@ public class WordleFrame extends JFrame {
         itzuliButton.addActionListener(e -> resetGame());
 
         // Botoiek ez diote fokua kentzen taulari, beti idatzi ahal izateko
-        for (JButton botoia : new JButton[] {tryButton, newGameButton, egunekoHitzaButton, itzuliButton}) {
+        for (JButton botoia : new JButton[] {
+                tryButton, newGameButton, egunekoHitzaButton, itzuliButton, erabiltzaileakKudeatuButton}) {
             botoia.setFocusable(false);
         }
 

@@ -176,6 +176,46 @@ public class ErabiltzaileKudeatzailea {
         }
     }
 
+    // ==== Marco Mateos =====
+    public List<ErabiltzaileLaburpena> erabiltzaileGuztiakLortu() {
+        String sql = """
+                SELECT idErab, izena, erabiltzaileIzena, postaElektronikoa, desaktibatuta
+                FROM ERABILTZAILEA
+                WHERE adminDa = 0
+                ORDER BY idErab
+                """;
+        List<ErabiltzaileLaburpena> erabiltzaileak = new ArrayList<>();
+        try (Connection conn = DBKudeatzailea.konektatu();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    erabiltzaileak.add(new ErabiltzaileLaburpena(
+                            rs.getInt("idErab"),
+                            rs.getString("izena"),
+                            rs.getString("erabiltzaileIzena"),
+                            rs.getString("postaElektronikoa"),
+                            rs.getInt("desaktibatuta") == 0));
+                }
+                return erabiltzaileak;
+            }
+        } catch (SQLException e) {
+            throw new IllegalStateException("Ezin izan dira erabiltzaileak lortu", e);
+        }
+    }
+    
+    // ==== Marco Mateos =====
+    public boolean erabiltzaileAktibatutaEzarri(int erabiltzaileId, boolean aktibatuta) {
+        String sql = "UPDATE ERABILTZAILEA SET desaktibatuta = ? WHERE idErab = ?";
+        try (Connection conn = DBKudeatzailea.konektatu();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, aktibatuta ? 0 : 1);
+            ps.setInt(2, erabiltzaileId);
+            return ps.executeUpdate() == 1;
+        } catch (SQLException e) {
+            throw new IllegalStateException("Ezin izan da erabiltzailearen egoera aldatu", e);
+        }
+    }
+
     public void gehituErronka(Erabiltzailea erabiltzaile, Json42 erronkaBerriaInfo) {
         // TODO
     }
