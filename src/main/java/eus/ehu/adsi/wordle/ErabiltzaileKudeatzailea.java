@@ -13,6 +13,7 @@ import java.util.List;
 
 import eus.ehu.adsi.wordle.json.Json;
 import eus.ehu.adsi.wordle.json.Json11;
+import eus.ehu.adsi.wordle.json.Json12;
 import eus.ehu.adsi.wordle.json.Json31;
 import eus.ehu.adsi.wordle.json.Json41;
 import eus.ehu.adsi.wordle.json.Json42;
