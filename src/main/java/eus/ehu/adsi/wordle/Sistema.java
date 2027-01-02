@@ -16,24 +16,45 @@ public class Sistema {
     private String egunekoHitza;
     private Date egunekoData;
 
+    // ===== Marco Mateos =====
     public int identifikatu(String erabiltzailea, String pasahitza) {
-        // TODO
-        return -1;
+        return ErabiltzaileKudeatzailea.getErabiltzaileKudeatzailea()
+                .identifikatu(erabiltzailea, pasahitza);
     }
 
+    // ===== Marco Mateos =====
     public int berreskuratuPasahitza(String erabilatzailea, String galderarenErantzuna, String pasahitzBerria, String pasahitzKonfirmaketa) {
-        // TODO
-        return -1;
+        ErabiltzaileKudeatzailea kudeatzailea = ErabiltzaileKudeatzailea.getErabiltzaileKudeatzailea();
+        return kudeatzailea.berreskuratuPasahitza(
+                erabilatzailea, galderarenErantzuna, pasahitzBerria, pasahitzKonfirmaketa)
+                ? kudeatzailea.izenaEgiaztatu(erabilatzailea) : -1;
     }
 
+    // ===== Marco Mateos =====
     public boolean desaktibatu(String erabiltzailea) {
-        // TODO
-        return false;
+        return ErabiltzaileKudeatzailea.getErabiltzaileKudeatzailea()
+                .desaktibatuErabiltzailea(erabiltzailea);
     }
 
+    // ===== Marco Mateos =====
+    public boolean administratzaileaDa(int erabiltzaileId) {
+        return ErabiltzaileKudeatzailea.getErabiltzaileKudeatzailea()
+                .administratzaileaDa(erabiltzaileId);
+    }
+
+    // ===== Marco Mateos =====
     public Json12 konprobatuSortuta(Json11 json11) {
-        // TODO
-        return null;
+        ErabiltzaileKudeatzailea kudeatzailea = ErabiltzaileKudeatzailea.getErabiltzaileKudeatzailea();
+        if (!kudeatzailea.erabiltzaileBerriaSortu(json11)) {
+            return null;
+        }
+        return new Json12(
+                json11.getErabiltzaileIzena().trim().toLowerCase(java.util.Locale.ROOT),
+                json11.getEmaila().trim(),
+                json11.getGalderaPertsonala().trim(),
+                json11.getErantzuna().trim(),
+                json11.getJaioData(),
+                json11.getPasahitza());
     }
 
     public Json partidaAbiarazi(String aukeratua) {
