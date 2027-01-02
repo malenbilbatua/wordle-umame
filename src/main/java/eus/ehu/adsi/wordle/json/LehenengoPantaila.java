@@ -54,7 +54,7 @@ public class LehenengoPantaila extends JFrame {
     private void login() {
         int userId = sistema.identifikatu(erabiltzaileIzena.getText(), new String(gakoa.getPassword()));
         if (userId < 0) {
-            erakutsiMezua("Erabiltzaile-izena edo pasahitza okerra da, edo kontua desaktibatuta dago.");
+            erakutsiErrorea("Erabiltzaile-izena edo pasahitza okerra da, edo kontua desaktibatuta dago.");
             return;
         }
         dispose();
@@ -159,5 +159,11 @@ public class LehenengoPantaila extends JFrame {
     // ===== Marco Mateos =====
     private void erakutsiMezua(String pMezua) {
         JOptionPane.showMessageDialog(this, pMezua);
+    }
+
+    // ===== Marco Mateos =====
+    private void erakutsiErrorea(String pMezua) {
+        JOptionPane.showOptionDialog(this, pMezua, "Errorea", JOptionPane.DEFAULT_OPTION,
+                JOptionPane.WARNING_MESSAGE, null, new Object[] {"Itzuli"}, "Itzuli");
     }
 }

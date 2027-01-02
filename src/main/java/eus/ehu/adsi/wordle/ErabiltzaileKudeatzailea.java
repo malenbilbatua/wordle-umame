@@ -53,7 +53,7 @@ public class ErabiltzaileKudeatzailea {
      // ===== Marco Mateos =====
     public int identifikatu(String pErabiltzaileIzena, String pPasahitza) {
         String sql = "SELECT idErab FROM ERABILTZAILEA "
-                   + "WHERE lower(pErabiltzaileIzena) = lower(?) AND pPasahitza = ? "
+                   + "WHERE lower(erabiltzaileIzena) = lower(?) AND pasahitza = ? "
                    + "AND desaktibatuta = 0";
         try (Connection conn = DBKudeatzailea.konektatu();
              PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -75,7 +75,7 @@ public class ErabiltzaileKudeatzailea {
             return false;
         }
         String sql = "UPDATE ERABILTZAILEA SET pasahitza = ? "
-                   + "WHERE lower(pErabiltzaileIzena) = lower(?) "
+                   + "WHERE lower(erabiltzaileIzena) = lower(?) "
                    + "AND lower(pasahitzaErantzuna) = lower(?) AND desaktibatuta = 0";
         try (Connection conn = DBKudeatzailea.konektatu();
              PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -115,11 +115,11 @@ public class ErabiltzaileKudeatzailea {
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setString(1, username);
             ps.setString(2, username);
-            ps.setString(3, json.getPasahitza());
-            ps.setString(4, json.getGalderaPertsonala().trim());
-            ps.setString(5, json.getErantzuna().trim().toLowerCase(java.util.Locale.ROOT));
-            ps.setString(6, json.getEmaila().trim());
-            ps.setString(7, new SimpleDateFormat("yyyy-MM-dd").format(json.getJaioData()));
+            ps.setString(3, pJson.getPasahitza());
+            ps.setString(4, pJson.getGalderaPertsonala().trim());
+            ps.setString(5, pJson.getErantzuna().trim().toLowerCase(java.util.Locale.ROOT));
+            ps.setString(6, pJson.getEmaila().trim());
+            ps.setString(7, new SimpleDateFormat("yyyy-MM-dd").format(pJson.getJaioData()));
             return ps.executeUpdate() == 1;
         } catch (SQLException e) {
             if (e.getErrorCode() == 19) {

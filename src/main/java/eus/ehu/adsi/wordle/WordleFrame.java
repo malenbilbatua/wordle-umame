@@ -25,6 +25,8 @@ public class WordleFrame extends JFrame {
     private boolean egunekoPartida; // uneko partida eguneko hitzarena da?
     private JLabel azpititulua;     // "Eguneko Hitza" idazteko
     private JButton itzuliButton;
+    private JButton desaktibatuErabiltzaileaButton;
+    private final int userId;
 
     private final Sistema sistema = new Sistema();
     
