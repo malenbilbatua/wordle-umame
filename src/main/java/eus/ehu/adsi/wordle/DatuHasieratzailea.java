@@ -16,7 +16,6 @@ public class DatuHasieratzailea {
     public static void hasieratu() {
         DBKudeatzailea.sortuTaulak();
         kargatuHitzak();
-        sortuProbaErabiltzailea();
     }
 
     // words.txt fitxategiko hitzak HITZA taulan sartu
