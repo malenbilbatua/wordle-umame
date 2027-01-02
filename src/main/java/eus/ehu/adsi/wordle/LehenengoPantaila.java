@@ -174,6 +174,7 @@ public class LehenengoPantaila extends JFrame {
                 JOptionPane.WARNING_MESSAGE, null, new Object[] {"Itzuli"}, "Itzuli");
     }
     
+    // ===== Marco Mateos =====
     private void erakutsiArrakasta(String pMezua) {
         JOptionPane.showOptionDialog(this, pMezua, "Arrakasta", JOptionPane.DEFAULT_OPTION,
                 JOptionPane.PLAIN_MESSAGE, TICK_BERDEA, new Object[] {"Itzuli"}, "Itzuli");
