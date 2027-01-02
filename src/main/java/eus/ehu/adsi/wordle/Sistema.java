@@ -17,44 +17,44 @@ public class Sistema {
     private Date egunekoData;
 
     // ===== Marco Mateos =====
-    public int identifikatu(String erabiltzailea, String pasahitza) {
+    public int identifikatu(String pErabiltzailea, String pPasahitza) {
         return ErabiltzaileKudeatzailea.getErabiltzaileKudeatzailea()
-                .identifikatu(erabiltzailea, pasahitza);
+                .identifikatu(pErabiltzailea, pPasahitza);
     }
 
     // ===== Marco Mateos =====
-    public int berreskuratuPasahitza(String erabilatzailea, String galderarenErantzuna, String pasahitzBerria, String pasahitzKonfirmaketa) {
+    public int berreskuratuPasahitza(String pErabiltzailea, String pGalderarenErantzuna, String pPasahitzBerria, String pPasahitzKonfirmaketa) {
         ErabiltzaileKudeatzailea kudeatzailea = ErabiltzaileKudeatzailea.getErabiltzaileKudeatzailea();
         return kudeatzailea.berreskuratuPasahitza(
-                erabilatzailea, galderarenErantzuna, pasahitzBerria, pasahitzKonfirmaketa)
-                ? kudeatzailea.izenaEgiaztatu(erabilatzailea) : -1;
+                pErabiltzailea, pGalderarenErantzuna, pPasahitzBerria, pPasahitzKonfirmaketa)
+                ? kudeatzailea.izenaEgiaztatu(pErabiltzailea) : -1;
     }
 
     // ===== Marco Mateos =====
-    public boolean desaktibatu(String erabiltzailea) {
+    public boolean desaktibatu(String pErabiltzailea) {
         return ErabiltzaileKudeatzailea.getErabiltzaileKudeatzailea()
-                .desaktibatuErabiltzailea(erabiltzailea);
+                .desaktibatuErabiltzailea(pErabiltzailea);
     }
 
     // ===== Marco Mateos =====
-    public boolean administratzaileaDa(int erabiltzaileId) {
+    public boolean administratzaileaDa(int pErabiltzaileId) {
         return ErabiltzaileKudeatzailea.getErabiltzaileKudeatzailea()
-                .administratzaileaDa(erabiltzaileId);
+                .administratzaileaDa(pErabiltzaileId);
     }
 
     // ===== Marco Mateos =====
-    public Json12 konprobatuSortuta(Json11 json11) {
+    public Json12 konprobatuSortuta(Json11 pJson11) {
         ErabiltzaileKudeatzailea kudeatzailea = ErabiltzaileKudeatzailea.getErabiltzaileKudeatzailea();
-        if (!kudeatzailea.erabiltzaileBerriaSortu(json11)) {
+        if (!kudeatzailea.erabiltzaileBerriaSortu(pJson11)) {
             return null;
         }
         return new Json12(
-                json11.getErabiltzaileIzena().trim().toLowerCase(java.util.Locale.ROOT),
-                json11.getEmaila().trim(),
-                json11.getGalderaPertsonala().trim(),
-                json11.getErantzuna().trim(),
-                json11.getJaioData(),
-                json11.getPasahitza());
+                pJson11.getErabiltzaileIzena().trim().toLowerCase(java.util.Locale.ROOT),
+                pJson11.getEmaila().trim(),
+                pJson11.getGalderaPertsonala().trim(),
+                pJson11.getErantzuna().trim(),
+                pJson11.getJaioData(),
+                pJson11.getPasahitza());
     }
 
     public Json partidaAbiarazi(String aukeratua) {

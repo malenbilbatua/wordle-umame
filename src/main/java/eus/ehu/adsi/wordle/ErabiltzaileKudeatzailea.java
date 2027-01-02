@@ -51,14 +51,14 @@ public class ErabiltzaileKudeatzailea {
     }
 
      // ===== Marco Mateos =====
-    public int identifikatu(String erabiltzaileIzena, String pasahitza) {
+    public int identifikatu(String pErabiltzaileIzena, String pPasahitza) {
         String sql = "SELECT idErab FROM ERABILTZAILEA "
-                   + "WHERE lower(erabiltzaileIzena) = lower(?) AND pasahitza = ? "
+                   + "WHERE lower(pErabiltzaileIzena) = lower(?) AND pPasahitza = ? "
                    + "AND desaktibatuta = 0";
         try (Connection conn = DBKudeatzailea.konektatu();
              PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.setString(1, erabiltzaileIzena == null ? "" : erabiltzaileIzena.trim());
-            ps.setString(2, pasahitza == null ? "" : pasahitza);
+            ps.setString(1, pErabiltzaileIzena == null ? "" : pErabiltzaileIzena.trim());
+            ps.setString(2, pPasahitza == null ? "" : pPasahitza);
             try (ResultSet rs = ps.executeQuery()) {
                 return rs.next() ? rs.getInt("idErab") : -1;
             }
@@ -68,20 +68,20 @@ public class ErabiltzaileKudeatzailea {
     }
 
     // ===== Marco Mateos =====
-    public boolean berreskuratuPasahitza(String erabiltzaileIzena, String erantzuna,
-            String pasahitzaBerria, String pasahitzaBerriaErrepikatu) {
-        if (hutsik(erabiltzaileIzena) || hutsik(erantzuna) || hutsik(pasahitzaBerria)
-                || !pasahitzaBerria.equals(pasahitzaBerriaErrepikatu)) {
+    public boolean berreskuratuPasahitza(String pErabiltzaileIzena, String pErantzuna,
+            String pPasahitzaBerria, String pPasahitzaBerriaErrepikatu) {
+        if (hutsik(pErabiltzaileIzena) || hutsik(pErantzuna) || hutsik(pPasahitzaBerria)
+                || !pPasahitzaBerria.equals(pPasahitzaBerriaErrepikatu)) {
             return false;
         }
         String sql = "UPDATE ERABILTZAILEA SET pasahitza = ? "
-                   + "WHERE lower(erabiltzaileIzena) = lower(?) "
+                   + "WHERE lower(pErabiltzaileIzena) = lower(?) "
                    + "AND lower(pasahitzaErantzuna) = lower(?) AND desaktibatuta = 0";
         try (Connection conn = DBKudeatzailea.konektatu();
              PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.setString(1, pasahitzaBerria);
-            ps.setString(2, erabiltzaileIzena.trim());
-            ps.setString(3, erantzuna.trim());
+            ps.setString(1, pPasahitzaBerria);
+            ps.setString(2, pErabiltzaileIzena.trim());
+            ps.setString(3, pErantzuna.trim());
             return ps.executeUpdate() == 1;
         } catch (SQLException e) {
             throw new IllegalStateException("Ezin izan da pasahitza berreskuratu", e);
@@ -89,22 +89,22 @@ public class ErabiltzaileKudeatzailea {
     }
 
     // ===== Marco Mateos =====
-    public boolean konprobatu(Json11 json) {
-        if (json == null || hutsik(json.getErabiltzaileIzena()) || hutsik(json.getEmaila())
-                || hutsik(json.getGalderaPertsonala()) || hutsik(json.getErantzuna())
-                || json.getJaioData() == null || hutsik(json.getPasahitza())
-                || !json.getPasahitza().equals(json.getPasahitzaKonfirmaketa())) {
+    public boolean konprobatu(Json11 pJson) {
+        if (pJson == null || hutsik(pJson.getErabiltzaileIzena()) || hutsik(pJson.getEmaila())
+                || hutsik(pJson.getGalderaPertsonala()) || hutsik(pJson.getErantzuna())
+                || pJson.getJaioData() == null || hutsik(pJson.getPasahitza())
+                || !pJson.getPasahitza().equals(pJson.getPasahitzaKonfirmaketa())) {
             return false;
         }
-        return izenaEgiaztatu(json.getErabiltzaileIzena()) == -1;
+        return izenaEgiaztatu(pJson.getErabiltzaileIzena()) == -1;
     }
 
     // ===== Marco Mateos =====
-    public boolean erabiltzaileBerriaSortu(Json11 json) {
-        if (!konprobatu(json)) {
+    public boolean erabiltzaileBerriaSortu(Json11 pJson) {
+        if (!konprobatu(pJson)) {
             return false;
         }
-        String username = json.getErabiltzaileIzena().trim().toLowerCase(java.util.Locale.ROOT);
+        String username = pJson.getErabiltzaileIzena().trim().toLowerCase(java.util.Locale.ROOT);
         String sql = """
                 INSERT INTO ERABILTZAILEA
                     (izena, erabiltzaileIzena, pasahitza, pasahitzaGaldera,
@@ -130,15 +130,15 @@ public class ErabiltzaileKudeatzailea {
     }
 
     // ===== Marco Mateos =====
-    public int izenaEgiaztatu(String erabiltzaileIzena) {
-        if (hutsik(erabiltzaileIzena)) {
+    public int izenaEgiaztatu(String pErabiltzaileIzena) {
+        if (hutsik(pErabiltzaileIzena)) {
             return -1;
         }
         String sql = "SELECT idErab FROM ERABILTZAILEA "
                    + "WHERE lower(erabiltzaileIzena) = lower(?)";
         try (Connection conn = DBKudeatzailea.konektatu();
              PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.setString(1, erabiltzaileIzena.trim());
+            ps.setString(1, pErabiltzaileIzena.trim());
             try (ResultSet rs = ps.executeQuery()) {
                 return rs.next() ? rs.getInt("idErab") : -1;
             }
@@ -148,11 +148,11 @@ public class ErabiltzaileKudeatzailea {
     }
 
     // ===== Marco Mateos =====
-    public String getErabiltzaileIzena(int erabiltzaileId) {
+    public String getErabiltzaileIzena(int pErabiltzaileId) {
         String sql = "SELECT erabiltzaileIzena FROM ERABILTZAILEA WHERE idErab = ?";
         try (Connection conn = DBKudeatzailea.konektatu();
              PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.setInt(1, erabiltzaileId);
+            ps.setInt(1, pErabiltzaileId);
             try (ResultSet rs = ps.executeQuery()) {
                 return rs.next() ? rs.getString("erabiltzaileIzena") : null;
             }
@@ -162,12 +162,12 @@ public class ErabiltzaileKudeatzailea {
     }
 
     // ===== Marco Mateos =====
-    public boolean administratzaileaDa(int erabiltzaileId) {
+    public boolean administratzaileaDa(int pErabiltzaileId) {
         String sql = "SELECT 1 FROM ERABILTZAILEA "
                    + "WHERE idErab = ? AND adminDa = 1 AND desaktibatuta = 0";
         try (Connection conn = DBKudeatzailea.konektatu();
              PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.setInt(1, erabiltzaileId);
+            ps.setInt(1, pErabiltzaileId);
             try (ResultSet rs = ps.executeQuery()) {
                 return rs.next();
             }
