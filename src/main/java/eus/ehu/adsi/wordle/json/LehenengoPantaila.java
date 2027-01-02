@@ -7,8 +7,12 @@ import java.awt.*;
 import java.time.DateTimeException;
 import java.time.LocalDate;
 import java.util.Date;
+import java.util.Objects;
 
 public class LehenengoPantaila extends JFrame {
+
+    private static final Icon TICK_BERDEA = new ImageIcon(Objects.requireNonNull(
+            LehenengoPantaila.class.getResource("/tick-berdea.png")));
 
     private final Game game;
     private final Sistema sistema = new Sistema();
@@ -108,7 +112,7 @@ public class LehenengoPantaila extends JFrame {
         try {
             hartutakoData = java.sql.Date.valueOf(LocalDate.parse(jaiotzeData.getText().trim()));
         } catch (DateTimeException e) {
-            erakutsiMezua("Jaiotze-data yyyy-MM-dd formatuan sartu behar da.");
+            erakutsiErrorea("Jaiotze-data yyyy-MM-dd formatuan sartu behar da.");
             return;
         }
 
@@ -121,10 +125,10 @@ public class LehenengoPantaila extends JFrame {
                 new String(pasahitza.getPassword()),
                 new String(konfirmaketa.getPassword()));
         if (sistema.konprobatuSortuta(registration) == null) {
-            erakutsiMezua("Ezin izan da kontua sortu. Egiaztatu eremu guztiak, pasahitzak eta erabiltzaile-izena.");
+            erakutsiErrorea("Ezin izan da kontua sortu. Egiaztatu eremu guztiak, pasahitzak eta erabiltzaile-izena.");
             return;
         }
-        erakutsiMezua("Kontua sortu da. Saioa hasteko prest zaude.");
+        erakutsiArrakasta("Kontua sortu da. Saioa hasteko prest zaude.");
     }
 
     // ===== Marco Mateos =====
@@ -151,9 +155,11 @@ public class LehenengoPantaila extends JFrame {
         }
         int userId = sistema.berreskuratuPasahitza(erabiltzaileIzena.getText(), erantzuna.getText(),
                 new String(pasahitza.getPassword()), new String(konfirmaketa.getPassword()));
-        erakutsiMezua(userId >= 0
-                ? "Pasahitza eguneratu da."
-                : "Ezin izan da pasahitza berreskuratu. Egiaztatu datuak eta berrespen-pasahitza.");
+        if (userId >= 0) {
+            erakutsiArrakasta("Pasahitza eguneratu da.");
+        } else {
+            erakutsiErrorea("Ezin izan da pasahitza berreskuratu. Egiaztatu datuak eta berrespen-pasahitza.");
+        }
     }
 
     // ===== Marco Mateos =====
@@ -168,4 +174,8 @@ public class LehenengoPantaila extends JFrame {
                 JOptionPane.WARNING_MESSAGE, null, new Object[] {"Itzuli"}, "Itzuli");
     }
     
+    private void erakutsiArrakasta(String pMezua) {
+        JOptionPane.showOptionDialog(this, pMezua, "Arrakasta", JOptionPane.DEFAULT_OPTION,
+                JOptionPane.PLAIN_MESSAGE, TICK_BERDEA, new Object[] {"Itzuli"}, "Itzuli");
+    }
 }
