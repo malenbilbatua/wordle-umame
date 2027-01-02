@@ -28,14 +28,13 @@ public class WordleFrame extends JFrame {
 
     private final Sistema sistema = new Sistema();
     
-    // === Behin-behinekoa: identifikazioa prest egon arte ===
-    private static final int PROBA_ERAB_ID = 1;
     // PROBA: zenbat egun aurreratu (0 = gaur)
     //private static final int PROBA_EGUNAK = 1;
     // =======================================================
 
-    public WordleFrame(Game game) {
+    public WordleFrame(Game game, int userId) {
         this.game = game;
+        this.userId = userId;
         this.cells = new JLabel[Game.MAX_ATTEMPTS][Game.WORD_LENGTH];
 
         setTitle("Wordle");
@@ -111,10 +110,15 @@ public class WordleFrame extends JFrame {
         newGameButton.setEnabled(false);
 
         egunekoHitzaButton = new JButton("Eguneko Hitza");
+        desaktibatuErabiltzaileaButton = new JButton("Erabiltzailea desaktibatu");
+
 
         inputPanel.add(tryButton);
         inputPanel.add(newGameButton);
         inputPanel.add(egunekoHitzaButton);
+         if (sistema.administratzaileaDa(userId)) {
+            inputPanel.add(desaktibatuErabiltzaileaButton);
+        }
 
         message = new JLabel(initialMessage());
         message.setAlignmentX(Component.CENTER_ALIGNMENT);
@@ -150,7 +154,7 @@ public class WordleFrame extends JFrame {
             unekoHitza.setLength(0);
 
             if (egunekoPartida) {
-                sistema.gordeSaiakera(PROBA_ERAB_ID, row, attempt.getWord());
+                sistema.gordeSaiakera(userId, row, attempt.getWord());
             }
 
             if (game.isFinished()) {
@@ -216,7 +220,7 @@ public class WordleFrame extends JFrame {
 
         // Eguneko partida bada, emaitza gorde
         if (egunekoPartida) {
-            sistema.gordeEgunekoEmaitza(PROBA_ERAB_ID, game.hasWon(), game.getAttempts().size());
+            sistema.gordeEgunekoEmaitza(userId, game.hasWon(), game.getAttempts().size());
             egunekoPartida = false;
         }
 
@@ -240,7 +244,7 @@ public class WordleFrame extends JFrame {
         if (!sistema.hasiEgunekoHitza(PROBA_ERAB_ID, eguna)) {
         */
 
-        if (!sistema.hasiEgunekoHitza(PROBA_ERAB_ID, new java.util.Date())) {
+        if (!sistema.hasiEgunekoHitza(userId, new java.util.Date())) {
             erakutsiAbisua("Eguneko Hitza",
                     "Eguneko Hitza dagoeneko jokatu duzu!\nItzuli bihar hurrengo hitza jokatzeko.",
                     "Itzuli");
@@ -260,7 +264,7 @@ public class WordleFrame extends JFrame {
     // === Asier Valdelvira ===
     private void berreskuratuAurrerapena() {
     // Gaur lehenago egindako saiakerak berriro taulan jarri
-        for (String saiakera : sistema.lortuAurrerapena(PROBA_ERAB_ID)) {
+        for (String saiakera : sistema.lortuAurrerapena(userId)) {
             Attempt attempt = game.tryWord(saiakera);
             paintAttempt(game.getAttempts().size() - 1, attempt);
         }
@@ -296,7 +300,7 @@ public class WordleFrame extends JFrame {
                 JOptionPane.DEFAULT_OPTION, JOptionPane.INFORMATION_MESSAGE,
                 null, aukerak, aukerak[1]) == 0) {
             new EgunekoHitzaErregistroLeihoa(this,
-                    sistema.lortuEgunekoHitzenErregistroa(PROBA_ERAB_ID)).setVisible(true);
+                    sistema.lortuEgunekoHitzenErregistroa(userId)).setVisible(true);
         }
     }
 
